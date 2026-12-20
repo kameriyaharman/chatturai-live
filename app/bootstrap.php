@@ -201,7 +201,7 @@ function save_enquiry(array $e): int {
 }
 
 function notify_enquiry(array $e): void {
-    $to = array_values(array_filter(array_map('trim', explode(',', t('site.notify_email')))));
+    $to = array_values(array_filter(array_map('trim', explode(',', t($e['source'] === 'apply' ? 'email.notify_apply' : 'site.notify_email')))));
     if (!$to) return;
     $label = SOURCES[$e['source']] ?? 'Enquiry';
     $rows = array_filter(array_merge(
@@ -220,15 +220,18 @@ function notify_enquiry(array $e): void {
 /** Resend if RESEND_API_KEY is set (works on Railway), otherwise PHP mail() (works on cPanel hosting). */
 function send_mail(array $to, string $subject, string $html, string $text, string $replyTo = ''): bool {
     $from = cfg('MAIL_FROM', 'ChatturAi Website <noreply@' . preg_replace('/^www\./', '', parse_url(base_url(), PHP_URL_HOST) ?: 'chatturai.com') . '>');
-    if ($key = cfg('RESEND_API_KEY')) {
-        $body = ['from' => cfg('RESEND_FROM', 'ChatturAi Website <onboarding@resend.dev>'), 'to' => $to, 'subject' => $subject, 'html' => $html, 'text' => $text];
+    if ($key = (t('email.resend_key') ?: cfg('RESEND_API_KEY'))) {
+        $fromAddr = t('email.from') ?: cfg('RESEND_FROM', 'onboarding@resend.dev');
+        $fromName = t('email.from_name') ?: 'ChatturAi Website';
+        $body = ['from' => str_contains($fromAddr, '<') ? $fromAddr : "$fromName <$fromAddr>", 'to' => $to, 'subject' => $subject, 'html' => $html, 'text' => $text];
         if ($replyTo) $body['reply_to'] = $replyTo;
         $ch = curl_init('https://api.resend.com/emails');
         curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8,
             CURLOPT_HTTPHEADER => ["Authorization: Bearer $key", 'Content-Type: application/json'], CURLOPT_POSTFIELDS => json_encode($body)]);
-        $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-        if ($code >= 300) error_log("resend $code $res");
-        return $code < 300;
+        $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $cerr = curl_error($ch); curl_close($ch);
+        if (!$code) { $GLOBALS['MAIL_ERROR'] = 'Could not reach Resend: ' . $cerr; return false; }
+        if ($code >= 300) { error_log("resend $code $res"); $GLOBALS['MAIL_ERROR'] = "Resend said ($code): " . substr((string)$res, 0, 300); }
+        return $code >= 200 && $code < 300;
     }
     $boundary = 'b' . bin2hex(random_bytes(8));
     $headers = "From: $from\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"$boundary\"\r\n";

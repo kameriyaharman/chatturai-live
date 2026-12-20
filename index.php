@@ -24,7 +24,7 @@ $pages = [
     '/contact'          => ['contact', 'p-contact', 'contact'],
     '/privacy-policy'   => ['legal', 'p-legal', 'privacy'],
     '/terms-condition'  => ['legal', 'p-legal', 'terms'],
-    '/apply'            => ['apply', 'p-contact p-apply', 'apply'],
+    '/apply'            => ['apply', 'v2', 'apply'],
     '/book-a-call'      => ['book', 'p-book', null],
     '/book-a-call/time' => ['book-time', 'p-book', null],
     '/booked'           => ['booked', 'p-confirmed', null],
@@ -40,7 +40,9 @@ if (!isset($pages[$path])) {
 
 if (in_array($page['view'], ['contact', 'apply', 'book'], true)) start_session(); // forms need a CSRF token
 header('Content-Type: text/html; charset=utf-8');
-if (in_array($page['view'], ['book', 'book-time', 'booked'], true)) {
+if ($page['view'] === 'apply') {
+    require APP . '/views/apply.php';
+} elseif (in_array($page['view'], ['book', 'book-time', 'booked'], true)) {
     require APP . '/views/funnel.php';
 } else {
     require APP . '/views/layout.php';

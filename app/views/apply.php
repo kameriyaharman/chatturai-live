@@ -1,72 +1,127 @@
-<?php $Q = require APP . '/apply-questions.php'; ?>
-<header class="grain">
-  <div class="wrap rel">
-    <div class="eyebrow ap-eyebrow"><?= te('apply.eyebrow') ?></div>
-    <h1 class="dsp"><?= tl('apply.title') ?></h1>
-    <p class="lede"><?= te('apply.lede') ?></p>
-    <div class="ap-cta"><a class="cta" href="#apply-form">Apply now <span class="dot">↓</span></a></div>
+<?php
+/* /apply — hiring landing page, in the dark + lime design. Standalone: logo only, no menu, slim footer. */
+$Q = require APP . '/apply-questions.php';
+$title = t('seo.apply.title'); $desc = t('seo.apply.desc'); $og = abs_url(t('seo.og_image'));
+function ln_title(string $key, string $tag = 'h2'): string {
+    $h = '<' . $tag . ' class="title" data-r="lines">';
+    foreach (preg_split('/\r?\n/', trim(t($key))) as $i => $l) $h .= '<span class="ln" style="--l:' . $i . '"><span>' . e($l) . '</span></span>';
+    return $h . '</' . $tag . '>';
+}
+$strip = array_values(array_filter(array_map(fn($f) => $f['mux'] ?? '', items('work_films'))));
+foreach (items('work_trailers') as $f) if (!empty($f['mux'])) $strip[] = $f['mux'];
+$thumb = fn($id) => 'https://image.mux.com/' . rawurlencode($id) . '/thumbnail.webp?width=480&height=270&fit_mode=smartcrop&time=6';
+?><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
+<title><?= e($title) ?></title>
+<meta name="description" content="<?= e($desc) ?>">
+<link rel="canonical" href="<?= e(base_url() . '/apply') ?>">
+<meta property="og:type" content="website"><meta property="og:title" content="<?= e($title) ?>"><meta property="og:description" content="<?= e($desc) ?>"><meta property="og:image" content="<?= e($og) ?>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0C0C0D">
+<link rel="icon" href="/themes/classic/assets/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<?= t('site.head_code') ?>
+
+<link rel="stylesheet" href="/assets/v2.css?v=<?= @filemtime(ROOT . '/assets/v2.css') ?>">
+<link rel="stylesheet" href="/assets/apply.css?v=<?= @filemtime(ROOT . '/assets/apply.css') ?>">
+</head>
+<body class="v2">
+
+<header class="nav2" id="nav2">
+  <div class="shell nav2-in">
+    <a class="mark" href="/"><img src="/themes/advanced/img/logo.svg" width="28" height="28" alt=""><span>ChatturAi</span></a>
   </div>
 </header>
 
-<section class="ap-info">
-  <div class="wrap">
-    <dl class="ap-role">
-      <?php foreach (items('apply_role') as $r): ?>
-      <div><dt><?= e($r['label'] ?? '') ?></dt><dd><?= e($r['value'] ?? '') ?></dd></div>
-      <?php endforeach; ?>
+<main class="apply">
+  <section class="shell ap-hero">
+    <div class="ap-hero-l">
+      <?= ln_title('apply.title', 'h1') ?>
+      <p data-r style="--i:1"><?= te('apply.lede') ?></p>
+      <div class="ap-cta" data-r style="--i:2">
+        <a class="btn btn-lime" href="#apply-form"><?= te('apply.cta') ?></a>
+        <span><?= te('apply.cta_note') ?></span>
+      </div>
+    </div>
+    <dl class="ap-role" data-r="scale" style="--i:2">
+      <?php foreach (items('apply_role') as $r): ?><div><dt><?= e($r['label'] ?? '') ?></dt><dd><?= e($r['value'] ?? '') ?></dd></div><?php endforeach; ?>
     </dl>
-    <h2 class="dsp ap-h2"><?= te('apply.look_title') ?></h2>
-    <div class="ap-look">
-      <?php foreach (items('apply_look') as $i => $r): ?>
-      <div><span class="k"><?= sprintf('%02d', $i + 1) ?></span><h3><?= e($r['title'] ?? '') ?></h3><p><?= e($r['text'] ?? '') ?></p></div>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section id="apply-form" class="ap-form">
-  <div class="wrap">
-    <h2 class="dsp ap-h2"><?= te('apply.form_title') ?></h2>
-    <p class="ap-intro"><?= te('apply.form_intro') ?></p>
-    <form class="contact-form js-form" data-form="apply" action="/apply" method="post" novalidate>
-      <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
-      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <?php foreach ($Q as $k => $q): $id = 'ap-' . $k; ?>
-      <div class="q" data-q="<?= $k ?>">
-        <?php if (!empty($q['opts'])): ?>
-          <div class="lab" id="<?= $id ?>-l"><?= e($q['label']) ?> <span class="req">*</span></div>
-        <?php else: ?>
-          <label for="<?= $id ?>"><?= e($q['label']) ?> <span class="req">*</span></label>
-        <?php endif; ?>
-        <?php if (!empty($q['hint'])): ?><div class="hint"><?= e($q['hint']) ?></div><?php endif; ?>
-        <?php if (!empty($q['opts'])): ?>
-          <div class="opts" role="radiogroup" aria-labelledby="<?= $id ?>-l">
-            <?php foreach ($q['opts'] as $o): ?>
-            <label class="opt"><input type="radio" name="<?= $k ?>" value="<?= e($o) ?>" required><span><?= e($o) ?></span></label>
-            <?php endforeach; ?>
-          </div>
-          <div class="err">Pick one.</div>
-        <?php elseif (!empty($q['long'])): ?>
-          <textarea id="<?= $id ?>" name="<?= $k ?>" rows="4" required></textarea>
-          <div class="err">This one is required.</div>
-        <?php else: ?>
-          <input type="<?= $q['type'] === 'url' ? 'text' : $q['type'] ?>" id="<?= $id ?>" name="<?= $k ?>" autocomplete="<?= e($q['auto'] ?? 'off') ?>" required
-            data-type="<?= $q['type'] === 'tel' ? 'phone' : $q['type'] ?>"<?= $q['type'] === 'url' ? ' inputmode="url" placeholder="https://"' : '' ?>>
-          <div class="err"><?= $q['type'] === 'email' ? 'Please enter a working email address.' : ($q['type'] === 'url' ? 'Paste a full link, for example https://youtu.be/…' : ($q['type'] === 'tel' ? 'Enter a full number, with country code if outside India.' : 'This one is required.')) ?></div>
-        <?php endif; ?>
-      </div>
+  <?php if ($strip): ?>
+  <div class="strip" aria-hidden="true"><div class="strip-track">
+    <?php foreach (array_merge($strip, $strip) as $id): ?><img src="<?= e($thumb($id)) ?>" alt="" decoding="async"><?php endforeach; ?>
+  </div></div>
+  <?php endif; ?>
+
+  <section class="shell ap-look">
+    <?= ln_title('apply.look_title') ?>
+    <div class="ap-look-g">
+      <?php foreach (items('apply_look') as $i => $r): ?>
+      <div data-r style="--i:<?= $i ?>"><h3><?= e($r['title'] ?? '') ?></h3><p><?= e($r['text'] ?? '') ?></p></div>
       <?php endforeach; ?>
-      <div class="actions">
-        <button type="submit" class="cta" data-label="Send application">Send application <span class="dot">→</span></button>
-        <span class="note">Takes about three minutes.</span>
-      </div>
-      <div class="form-error" role="alert" hidden></div>
-    </form>
-    <div class="sent" id="sent">
-      <div class="tick">✓</div>
-      <h2 class="dsp"><?= te('apply.sent_title') ?></h2>
-      <p><?= te('apply.sent_text') ?></p>
-      <p class="u-co1"><a class="u-co2" href="/portfolio">See our work meanwhile →</a></p>
     </div>
+  </section>
+
+  <section class="shell contact2 ap-form" id="apply-form">
+    <div class="side">
+      <?= ln_title('apply.form_title') ?>
+      <p data-r style="--i:1"><?= te('apply.form_intro') ?></p>
+    </div>
+    <div class="formcard" data-r="scale" style="--i:1">
+      <form id="applyForm" action="/apply" method="post" novalidate>
+        <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+        <?php foreach ($Q as $k => $q): $id = 'ap-' . $k; ?>
+        <div class="fld" data-k="<?= $k ?>">
+          <label <?= empty($q['opts']) ? 'for="' . $id . '"' : '' ?> id="<?= $id ?>-l"><?= e($q['label']) ?><span class="req">*</span></label>
+          <?php if (!empty($q['hint'])): ?><div class="hint"><?= e($q['hint']) ?></div><?php endif; ?>
+          <?php if (!empty($q['opts'])): ?>
+            <div class="ap-opts" role="radiogroup" aria-labelledby="<?= $id ?>-l" id="<?= $id ?>">
+              <?php foreach ($q['opts'] as $o): ?><label><input type="radio" name="<?= $k ?>" value="<?= e($o) ?>"><span><?= e($o) ?></span></label><?php endforeach; ?>
+            </div>
+          <?php elseif (!empty($q['long'])): ?>
+            <textarea id="<?= $id ?>" name="<?= $k ?>" class="inp" rows="4"></textarea>
+          <?php else: ?>
+            <input id="<?= $id ?>" name="<?= $k ?>" type="<?= $q['type'] === 'url' ? 'url' : $q['type'] ?>" class="inp" autocomplete="<?= e($q['auto'] ?? 'off') ?>">
+          <?php endif; ?>
+          <div class="invalid-feedback"></div>
+        </div>
+        <?php endforeach; ?>
+        <div class="invalid-feedback" id="formError" role="alert" style="margin-bottom:16px"></div>
+        <div class="form-foot">
+          <button type="submit" class="btn btn-lime" id="sendBtn">Send application</button>
+          <span>Takes about three minutes.</span>
+        </div>
+      </form>
+      <div class="sent2" id="sent" hidden>
+        <div class="tick">✓</div>
+        <h2><?= te('apply.sent_title') ?></h2>
+        <p id="sentText" data-tpl="<?= te('apply.sent_text') ?>"></p>
+        <p style="margin-top:28px"><a class="btn btn-lime" href="/portfolio">See our work meanwhile</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot3">
+  <div class="shell foot3-in">
+    <span>© ChatturAi · Cinematic AI films · India, working worldwide</span>
+    <nav aria-label="Footer">
+      <?php if (t('site.instagram')): ?><a href="<?= te('site.instagram') ?>" target="_blank" rel="noopener">Instagram</a><?php endif; ?>
+      <?php if (t('site.linkedin')): ?><a href="<?= te('site.linkedin') ?>" target="_blank" rel="noopener">LinkedIn</a><?php endif; ?>
+      <?php if (t('site.youtube')): ?><a href="<?= te('site.youtube') ?>" target="_blank" rel="noopener">YouTube</a><?php endif; ?>
+      <a href="/privacy-policy">Privacy</a>
+      <a href="/terms-condition">Terms</a>
+    </nav>
   </div>
-</section>
+</footer>
+
+<script src="/assets/apply.js?v=<?= @filemtime(ROOT . '/assets/apply.js') ?>"></script>
+</body>
+</html>

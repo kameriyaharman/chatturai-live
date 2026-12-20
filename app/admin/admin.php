@@ -99,7 +99,7 @@ function admin_head(string $title, string $active = ''): void {
         <div class="nh">Inbox</div>
         <a href="/admin/enquiries" class="<?= $active === 'enq' ? 'on' : '' ?>">Enquiries <?php $n = (int)db()->query("SELECT COUNT(*) FROM enquiries WHERE status='new'")->fetchColumn(); if ($n) echo '<span class="badge">' . $n . '</span>'; ?></a>
         <div class="nh">Page text</div>
-        <?php foreach ($groups as $k => $g): if (in_array($k, ['site', 'seo'], true)) continue; ?>
+        <?php foreach ($groups as $k => $g): if (in_array($k, ['site', 'seo', 'email'], true)) continue; ?>
           <a href="/admin/pages?g=<?= $k ?>" class="<?= $active === "g:$k" ? 'on' : '' ?>"><?= e($g['label']) ?></a>
         <?php endforeach; ?>
         <div class="nh">Lists</div>
@@ -108,6 +108,7 @@ function admin_head(string $title, string $active = ''): void {
         <?php endforeach; ?>
         <div class="nh">Settings</div>
         <a href="/admin/pages?g=site" class="<?= $active === 'g:site' ? 'on' : '' ?>">Site settings</a>
+        <a href="/admin/pages?g=email" class="<?= $active === 'g:email' ? 'on' : '' ?>">Email notifications</a>
         <a href="/admin/pages?g=seo" class="<?= $active === 'g:seo' ? 'on' : '' ?>">SEO</a>
         <a href="/admin/users" class="<?= $active === 'users' ? 'on' : '' ?>">Admin users</a>
       </nav>
@@ -136,6 +137,10 @@ function control(string $name, string $type, string $label, string $value): stri
             break;
         case 'html':
             $h .= '<textarea class="code" id="' . $id . '" name="' . e($name) . '" rows="14" spellcheck="false">' . e($value) . '</textarea><small>HTML.</small>';
+            break;
+        case 'secret':
+            $h .= '<input type="password" id="' . $id . '" name="' . e($name) . '" value="" autocomplete="off" placeholder="' . ($value ? 'Saved (…' . e(substr($value, -4)) . '). Type a new one to replace it.' : 'Not set') . '">'
+                . ($value ? '<label class="inline"><input type="checkbox" name="__clear[' . e($name) . ']" value="1"> Remove the saved key</label>' : '');
             break;
         case 'check':
             $h = '<div class="fld chk"><label><input type="hidden" name="' . e($name) . '" value=""><input type="checkbox" name="' . e($name) . '" value="1"' . ($value ? ' checked' : '') . '> ' . e($label) . '</label>';
@@ -268,6 +273,11 @@ if ($sub === '/pages') {
             $form = str_replace('.', '__', $key);
             if (!array_key_exists($form, $_POST)) continue;
             $v = clean_value($type, $_POST[$form]);
+            if ($type === 'secret') {
+                if (!empty($_POST['__clear'][$form])) { $del->execute([$key]); continue; }
+                if (trim($v) === '') continue;
+                $v = trim($v);
+            }
             if ($type === 'image' && $files && ($files['error'][$form] ?? 4) === UPLOAD_ERR_OK) {
                 $one = ['name' => $files['name'][$form], 'tmp_name' => $files['tmp_name'][$form], 'error' => $files['error'][$form], 'size' => $files['size'][$form]];
                 if ($p = take_upload($one)) $v = $p;
@@ -277,7 +287,7 @@ if ($sub === '/pages') {
         flash('Saved. The live page shows the change now.');
         redirect('/admin/pages?g=' . $g);
     }
-    $viewUrl = ['home' => '/', 'portfolio' => '/portfolio', 'about' => '/about-us', 'contact' => '/contact', 'book' => '/booked', 'legal' => '/privacy-policy', 'apply' => '/apply'][$g] ?? '/';
+    $viewUrl = ['email' => '/contact', 'home' => '/', 'portfolio' => '/portfolio', 'about' => '/about-us', 'contact' => '/contact', 'book' => '/booked', 'legal' => '/privacy-policy', 'apply' => '/apply'][$g] ?? '/';
     admin_head($group['label'], "g:$g");
     ?>
     <div class="ph"><h1><?= e($group['label']) ?></h1><a class="btn ghost" href="<?= $viewUrl ?>" target="_blank">View page ↗</a></div>
@@ -286,7 +296,24 @@ if ($sub === '/pages') {
       <?php foreach ($group['fields'] as $key => [$label, $type]) echo control(str_replace('.', '__', $key), $type, $label, t($key)); ?>
       <div class="save"><button class="btn">Save changes</button></div>
     </form>
+    <?php if ($g === 'email'): ?>
+    <form method="post" action="/admin/email-test" class="card form" style="margin-top:18px"><?= csrf_input() ?>
+      <h2>Send a test email</h2>
+      <p class="muted">Sends a sample enquiry email to the addresses above, using the saved settings.</p>
+      <div class="save"><button class="btn ghost">Send test email</button></div>
+    </form>
+    <?php endif; ?>
     <?php admin_foot(); exit;
+}
+
+if ($sub === '/email-test') {
+    require_post_csrf();
+    $to = array_values(array_unique(array_filter(array_map('trim', explode(',', t('site.notify_email') . ',' . t('email.notify_apply'))))));
+    if (!$to) { flash('Add an email address first.'); redirect('/admin/pages?g=email'); }
+    $ok = send_mail($to, 'Test email from the ChatturAi website', '<p>This is a test. New enquiries will arrive like this.</p>', 'This is a test. New enquiries will arrive like this.');
+    $via = (t('email.resend_key') ?: cfg('RESEND_API_KEY')) ? 'Resend' : "the server's mail()";
+    flash($ok ? "Test email sent to " . implode(', ', $to) . " via $via. Check the inbox (and spam)." : "Could not send via $via. " . ($GLOBALS['MAIL_ERROR'] ?? 'Check the key and the From address.'));
+    redirect('/admin/pages?g=email');
 }
 
 /* ═════════ LISTS ═════════ */

@@ -30,7 +30,6 @@ return [
     'site.youtube'    => ['YouTube link', 'url', 'https://www.youtube.com/channel/UCrGMhxRbUX2yg54XFSbaKSQ'],
     'site.foot_line'  => ['Footer line', 'text', 'ChatturAi · Cinematic AI films'],
     'site.copyright'  => ['Footer copyright', 'text', '© All rights reserved'],
-    'site.notify_email' => ['Send new enquiry emails to (comma separated)', 'text', 'contact@chatturai.com'],
     'site.gform_apply'  => ['Google Form that /apply also sends answers to (leave empty to stop)', 'url', 'https://docs.google.com/forms/d/e/1FAIpQLScNLlli8rToo6J_1W3WSQ9cGMgRABBM9uGbQXlR4hiYyAQjeQ/formResponse'],
     'site.head_code'  => ['Tracking code in <head> (Meta Pixel, Clarity, Lucky Orange…)', 'html', <<<'HTML'
 <script async defer src="https://tools.luckyorange.com/core/lo.js?site-id=4b3f53a6"></script>
@@ -44,6 +43,14 @@ fbq('track', 'PageView');
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1179643374376765&ev=PageView&noscript=1"/></noscript>
 HTML],
+  ]],
+
+  'email' => ['label' => 'Email notifications', 'fields' => [
+    'site.notify_email' => ['Contact + Book-a-call emails go to (comma separated)', 'text', 'contact@chatturai.com'],
+    'email.notify_apply' => ['/apply applications go to (comma separated)', 'text', 'nitish@chatturai.com'],
+    'email.resend_key'  => ['Resend API key (from resend.com → API Keys)', 'secret', ''],
+    'email.from'        => ['From address (needs chatturai.com verified in Resend; leave empty to use Resend\'s test sender)', 'text', ''],
+    'email.from_name'   => ['From name', 'text', 'ChatturAi Website'],
   ]],
 
   'seo' => ['label' => 'SEO (page titles and descriptions)', 'fields' => [
@@ -163,15 +170,15 @@ HTML],
   ]],
 
   'apply' => ['label' => 'Apply page (hiring)', 'fields' => [
-    'apply.eyebrow' => ['Small label', 'text', "We're hiring · Delhi"],
     'apply.title'   => ['Heading', 'lines', "Make films\nwith us."],
     'apply.lede'    => ['Intro', 'area', 'Chatturai is an AI film studio in Delhi. We are hiring AI filmmakers who can take a script to a finished, consistent film, and we shortlist on portfolio alone.'],
-    'apply.look_title' => ['What we look for: heading', 'text', 'What we look for'],
-    'apply.look_eyebrow' => ['What we look for: small label', 'text', 'Full time · On site, Dwarka'],
-    'apply.form_title' => ['Form: heading', 'text', 'Apply here'],
-    'apply.form_intro' => ['Form: intro', 'area', 'Eleven questions, about three minutes. Be honest about what was AI and what was you; that is what we read most closely.'],
-    'apply.sent_title' => ['After sending: heading', 'text', 'Application sent.'],
-    'apply.sent_text'  => ['After sending: text', 'area', 'We watch every portfolio. If we like your work, we will message you on WhatsApp.'],
+    'apply.cta'     => ['Button', 'text', 'Apply in 3 minutes'],
+    'apply.cta_note' => ['Line next to button', 'text', 'Full time · On site, Delhi'],
+    'apply.look_title' => ['What we look for: heading', 'lines', 'What we look for'],
+    'apply.form_title' => ['Form: heading', 'lines', "Apply\nhere"],
+    'apply.form_intro' => ['Form: intro', 'area', 'Eleven questions. Be honest about what was AI and what was you; that is what we read most closely.'],
+    'apply.sent_title' => ['After sending: heading', 'text', 'Application sent'],
+    'apply.sent_text'  => ['After sending: text ({name} and {whatsapp} are filled in)', 'area', 'Thanks, {name}. We watch every portfolio. If we like your work, we will message you on WhatsApp at {whatsapp}.'],
   ]],
 ],
 

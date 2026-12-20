@@ -1,0 +1,5 @@
+/* /apply extras on top of v2.css */
+.v2 .ap-opts label{margin:0}
+.v2 .sent2[hidden]{display:none}
+.v2 #formError:empty{display:none}
+.v2 .btn[disabled]{opacity:.6;cursor:wait}
