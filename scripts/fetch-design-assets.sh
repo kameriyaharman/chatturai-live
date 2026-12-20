@@ -18,3 +18,4 @@ for f in "${files[@]}"; do
   curl -fsSL --retry 3 "$SRC/$f" -o "$f"
   echo "ok $f"
 done
+# 1797755855
