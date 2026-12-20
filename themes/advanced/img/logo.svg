@@ -1,0 +1,13 @@
+<svg width="500" height="500" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ChatturAi">
+        <defs>
+          <clipPath id="ck"><rect x="0" y="0" width="338" height="500"/></clipPath>
+          <clipPath id="ct"><rect x="0" y="0" width="500" height="212"/></clipPath>
+          <mask id="mk"><rect width="500" height="500" fill="#fff"/>
+            <g clip-path="url(#ct)"><circle cx="251.5" cy="251" r="155.6" fill="none" stroke="#000" stroke-width="12.8"/></g></mask>
+        </defs>
+        <g mask="url(#mk)">
+          <g clip-path="url(#ck)"><circle cx="251.5" cy="251" r="121" fill="none" stroke="#CDF000" stroke-width="53"/></g>
+          <circle cx="251.5" cy="251" r="46" fill="#CDF000"/>
+          <path d="M347 398 L347 140 Q351 120 399 103 L399 398 Z" fill="#CDF000"/>
+        </g>
+      </svg>
