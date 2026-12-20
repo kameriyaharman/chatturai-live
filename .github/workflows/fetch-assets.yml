@@ -1,0 +1,19 @@
+name: Fetch design assets
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/fetch-design-assets.sh']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/fetch-design-assets.sh
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add themes media
+          git diff --cached --quiet || git commit -m "Design assets from chatturai.com"
+          git push
