@@ -1,0 +1,27 @@
+# chatturai.com — PHP site. Every page goes through index.php.
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# never serve code, config or tooling directly
+RewriteRule ^(app|scripts|\.git|\.github)(/|$) - [F,L]
+RewriteRule ^(config\.php|config\.example\.php|Dockerfile|README\.md|DEPLOY\.md|\.gitignore)$ - [F,L]
+
+# real files (css, js, images) are served as they are
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# everything else → index.php
+RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  <FilesMatch "\.(css|js|png|jpe?g|webp|gif|svg|woff2?)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>

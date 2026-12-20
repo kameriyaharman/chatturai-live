@@ -10,6 +10,8 @@ files=(
   media/img/decath_promise.png media/img/nike_shoes.jpg media/img/beauty.jpg media/img/testimonials.png
   media/team/nitish_final_2.jpg media/team/harman_final.jpg media/team/karthik_final.jpg
   media/team/varun_final.jpg media/team/rakesh_final_2.jpg
+  themes/classic/assets/images/big-icon.jpg
+  $(for i in $(seq 1 14); do echo media/t/t_$i.png; done)
 )
 for f in "${files[@]}"; do
   mkdir -p "$(dirname "$f")"
