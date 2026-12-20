@@ -18,3 +18,9 @@ uploads/             images uploaded from the admin (not in git)
 ## Run it
 - **Linux hosting:** upload everything to `public_html`, create a MySQL database, copy `config.example.php` to `config.php` and fill it in. Open the site once: tables and the first admin login are created.
 - **Railway:** the Dockerfile runs PHP + Apache. Set `MYSQL*` (from a Railway MySQL service), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BASE_URL`; mount a volume at `/var/www/html/uploads`.
+
+## Live setup (chatturai.com)
+- Hosting: cPanel (WebHostBox), folder `/home4/leadztpx/chatturai-live` is the document root of chatturai.com.
+- That folder is a cPanel Git clone of this repo (`main`). A cron job runs `git pull` every 5 minutes, so anything pushed to `main` goes live within ~5 minutes.
+- `config.php` and `uploads/` live only on the server and are never touched by git.
+- The old Yii site runs at old.chatturai.com (folder `/home4/leadztpx/chatturai.com`).
