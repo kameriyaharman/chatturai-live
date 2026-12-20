@@ -177,8 +177,10 @@ HTML],
     'apply.look_title' => ['What we look for: heading', 'lines', 'What we look for'],
     'apply.form_title' => ['Form: heading', 'lines', "Apply\nhere"],
     'apply.form_intro' => ['Form: intro', 'area', 'Eleven questions. Be honest about what was AI and what was you; that is what we read most closely.'],
-    'apply.sent_title' => ['After sending: heading', 'text', 'Application sent'],
-    'apply.sent_text'  => ['After sending: text ({name} and {whatsapp} are filled in)', 'area', 'Thanks, {name}. We watch every portfolio. If we like your work, we will message you on WhatsApp at {whatsapp}.'],
+    'apply.ty_title' => ['Thank-you page: heading', 'lines', "Application\nreceived."],
+    'apply.ty_text'  => ['Thank-you page: text ({name} and {whatsapp} are filled in)', 'area', 'Thanks, {name}. We watch every portfolio ourselves. If we like your work, we will message you on WhatsApp at {whatsapp}.'],
+    'apply.ty_text_plain' => ['Thank-you page: text when the name is not known', 'area', 'Thanks for applying. We watch every portfolio ourselves. If we like your work, we will message you on WhatsApp.'],
+    'apply.ty_cta'   => ['Thank-you page: button', 'text', 'See our work meanwhile'],
   ]],
 ],
 
@@ -279,6 +281,14 @@ HTML],
       ['label' => 'Where', 'value' => 'On site, Dwarka, New Delhi'],
       ['label' => 'Work', 'value' => 'Brand films, ads, trailers and narrative shorts for Indian and global clients'],
       ['label' => 'How we pick', 'value' => 'Portfolio first. If we like your work, we will reach out on WhatsApp.'],
+  ]],
+
+  'apply_next' => ['label' => 'Apply: thank-you page steps', 'title' => 'label', 'fields' => [
+      'label' => ['Label', 'text'], 'value' => ['Text', 'text'],
+    ], 'items' => [
+      ['label' => 'Now', 'value' => 'Your application is with us. Nothing else to send.'],
+      ['label' => 'Next', 'value' => 'We watch your portfolio and the Higgsfield video you shared.'],
+      ['label' => 'If shortlisted', 'value' => 'We message you on WhatsApp to set up a conversation.'],
   ]],
 
   'apply_look' => ['label' => 'Apply: what we look for', 'title' => 'title', 'fields' => [

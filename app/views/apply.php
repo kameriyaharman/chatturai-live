@@ -1,7 +1,8 @@
 <?php
 /* /apply — hiring landing page, in the dark + lime design. Standalone: logo only, no menu, slim footer. */
 $Q = require APP . '/apply-questions.php';
-$title = t('seo.apply.title'); $desc = t('seo.apply.desc'); $og = abs_url(t('seo.og_image'));
+$thanks = $page['path'] === '/apply/thank-you';
+$title = $thanks ? 'Application received — ChatturAi' : t('seo.apply.title'); $desc = t('seo.apply.desc'); $og = abs_url(t('seo.og_image'));
 function ln_title(string $key, string $tag = 'h2'): string {
     $h = '<' . $tag . ' class="title" data-r="lines">';
     foreach (preg_split('/\r?\n/', trim(t($key))) as $i => $l) $h .= '<span class="ln" style="--l:' . $i . '"><span>' . e($l) . '</span></span>';
@@ -19,6 +20,7 @@ $thumb = fn($id) => 'https://image.mux.com/' . rawurlencode($id) . '/thumbnail.w
 <title><?= e($title) ?></title>
 <meta name="description" content="<?= e($desc) ?>">
 <link rel="canonical" href="<?= e(base_url() . '/apply') ?>">
+<?php if ($thanks): ?><meta name="robots" content="noindex"><?php endif; ?>
 <meta property="og:type" content="website"><meta property="og:title" content="<?= e($title) ?>"><meta property="og:description" content="<?= e($desc) ?>"><meta property="og:image" content="<?= e($og) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0C0C0D">
@@ -38,6 +40,22 @@ $thumb = fn($id) => 'https://image.mux.com/' . rawurlencode($id) . '/thumbnail.w
   </div>
 </header>
 
+<?php if ($thanks): ?>
+<main class="apply ap-thanks">
+  <section class="shell ap-ty">
+    <div class="ap-ty-tick" data-r>✓</div>
+    <?= ln_title('apply.ty_title', 'h1') ?>
+    <p class="ap-ty-text" data-r style="--i:1" id="tyText" data-tpl="<?= te('apply.ty_text') ?>" data-plain="<?= te('apply.ty_text_plain') ?>"><?= te('apply.ty_text_plain') ?></p>
+    <dl class="ap-role ap-ty-next" data-r="scale" style="--i:2">
+      <?php foreach (items('apply_next') as $r): ?><div><dt><?= e($r['label'] ?? '') ?></dt><dd><?= e($r['value'] ?? '') ?></dd></div><?php endforeach; ?>
+    </dl>
+    <div class="ap-cta" data-r style="--i:3">
+      <a class="btn btn-lime" href="/portfolio"><?= te('apply.ty_cta') ?></a>
+      <?php if (t('site.instagram')): ?><a class="ap-ty-link" href="<?= te('site.instagram') ?>" target="_blank" rel="noopener">Follow us on Instagram</a><?php endif; ?>
+    </div>
+  </section>
+</main>
+<?php else: ?>
 <main class="apply">
   <section class="shell ap-hero">
     <div class="ap-hero-l">
@@ -99,15 +117,10 @@ $thumb = fn($id) => 'https://image.mux.com/' . rawurlencode($id) . '/thumbnail.w
           <span>Takes about three minutes.</span>
         </div>
       </form>
-      <div class="sent2" id="sent" hidden>
-        <div class="tick">✓</div>
-        <h2><?= te('apply.sent_title') ?></h2>
-        <p id="sentText" data-tpl="<?= te('apply.sent_text') ?>"></p>
-        <p style="margin-top:28px"><a class="btn btn-lime" href="/portfolio">See our work meanwhile</a></p>
-      </div>
     </div>
   </section>
 </main>
+<?php endif; ?>
 
 <footer class="foot3">
   <div class="shell foot3-in">

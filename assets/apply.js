@@ -11,6 +11,17 @@
   }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('[data-r]').forEach(function (el) { io.observe(el); });
 
+  /* thank-you page: personalise, and count the conversion once */
+  var ty = document.getElementById('tyText');
+  if (ty) {
+    var d = null; try { d = JSON.parse(sessionStorage.getItem('ct_apply') || 'null'); } catch (x) {}
+    if (d && d.name) ty.textContent = ty.dataset.tpl.replace('{name}', d.name).replace('{whatsapp}', d.whatsapp || '');
+    if (d && d.fresh) {
+      if (window.fbq) window.fbq('track', 'SubmitApplication');
+      d.fresh = 0; try { sessionStorage.setItem('ct_apply', JSON.stringify(d)); } catch (x) {}
+    }
+  }
+
   /* form */
   var form = document.getElementById('applyForm');
   if (!form) return;
@@ -52,11 +63,8 @@
       .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
       .then(function (res) {
         if (res.ok) {
-          if (window.fbq) window.fbq('track', 'SubmitApplication');
-          var t = document.getElementById('sentText');
-          t.textContent = t.dataset.tpl.replace('{name}', (fd.get('name') || '').trim().split(' ')[0]).replace('{whatsapp}', (fd.get('whatsapp') || '').trim());
-          form.hidden = true; document.getElementById('sent').hidden = false;
-          document.getElementById('apply-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          try { sessionStorage.setItem('ct_apply', JSON.stringify({ name: (fd.get('name') || '').trim().split(' ')[0], whatsapp: (fd.get('whatsapp') || '').trim(), fresh: 1 })); } catch (x) {}
+          location.href = '/apply/thank-you';
           return;
         }
         if (res.errors) Object.keys(res.errors).forEach(function (k) { var b = form.querySelector('.fld[data-k="' + k + '"]'); if (b) show(b, 'Please check this one.'); });

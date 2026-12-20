@@ -72,6 +72,18 @@ function migrate(PDO $pdo): void {
         }
         $pdo->exec("INSERT INTO settings (k, v) VALUES ('_seeded', '1')");
     }
+    // lists added in later versions: seed them once
+    foreach (content()['lists'] as $list => $def) {
+        $flag = '_seeded_' . $list;
+        $q = $pdo->prepare("SELECT 1 FROM settings WHERE k=?"); $q->execute([$flag]);
+        if ($q->fetchColumn()) continue;
+        $c = $pdo->prepare("SELECT COUNT(*) FROM items WHERE list=?"); $c->execute([$list]);
+        if (!(int)$c->fetchColumn()) {
+            $ins = $pdo->prepare("INSERT INTO items (list, sort, data) VALUES (?,?,?)");
+            foreach ($def['items'] as $i => $row) $ins->execute([$list, ($i + 1) * 10, json_encode($row, JSON_UNESCAPED_UNICODE)]);
+        }
+        $pdo->prepare("INSERT INTO settings (k, v) VALUES (?, '1')")->execute([$flag]);
+    }
     if (!$pdo->query("SELECT COUNT(*) FROM admins")->fetchColumn()) {
         $email = cfg('ADMIN_EMAIL', 'admin@chatturai.com');
         $pw = cfg('ADMIN_PASSWORD');

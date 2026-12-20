@@ -3,3 +3,10 @@
 .v2 .sent2[hidden]{display:none}
 .v2 #formError:empty{display:none}
 .v2 .btn[disabled]{opacity:.6;cursor:wait}
+.v2 .ap-ty{padding-top:clamp(130px,15vw,200px);padding-bottom:clamp(80px,9vw,130px);max-width:980px}
+.v2 .ap-ty-tick{width:64px;height:64px;border-radius:50%;background:var(--lime);color:#0C0C0D;display:grid;place-items:center;font-size:30px;font-weight:700;margin-bottom:34px}
+.v2 .ap-ty h1.title{font-size:clamp(46px,11vw,160px);line-height:.86}
+.v2 .ap-ty-text{font-size:clamp(18px,1.6vw,22px);line-height:1.55;color:rgba(244,241,235,.86);margin-top:28px;max-width:46ch}
+.v2 .ap-ty-next{margin-top:clamp(40px,5vw,64px)}
+.v2 .ap-ty-link{color:rgba(244,241,235,.7);text-decoration:underline;text-underline-offset:4px}
+.v2 .ap-ty-link:hover{color:var(--lime)}
