@@ -52,6 +52,10 @@ function migrate(PDO $pdo): void {
         details MEDIUMTEXT, status VARCHAR(20) NOT NULL DEFAULT 'new', page_url VARCHAR(500),
         ip VARCHAR(64), user_agent VARCHAR(300), INDEX (created_at), INDEX (source), INDEX (status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    if ((int)$pdo->query("SELECT COALESCE((SELECT v FROM settings WHERE k='_schema'), 1)")->fetchColumn() < 2) {
+        try { $pdo->exec("ALTER TABLE enquiries ADD COLUMN mail_status VARCHAR(400) NULL"); } catch (Throwable $e) { /* already there */ }
+        $pdo->exec("INSERT INTO settings (k, v) VALUES ('_schema', '2') ON DUPLICATE KEY UPDATE v='2'");
+    }
     $pdo->exec("CREATE TABLE IF NOT EXISTS admins (
         id INT AUTO_INCREMENT PRIMARY KEY, email VARCHAR(150) NOT NULL UNIQUE, name VARCHAR(100),
         password_hash VARCHAR(255) NOT NULL, created_at DATETIME NOT NULL
@@ -196,13 +200,14 @@ function save_enquiry(array $e): int {
         clip($_SERVER['HTTP_REFERER'] ?? '', 500), client_ip(), clip($_SERVER['HTTP_USER_AGENT'] ?? '', 300),
     ]);
     $id = (int)db()->lastInsertId();
-    try { notify_enquiry($e + ['id' => $id]); } catch (Throwable $ex) { error_log('notify: ' . $ex->getMessage()); }
+    try { $st = notify_enquiry($e + ['id' => $id]); } catch (Throwable $ex) { $st = 'failed: ' . $ex->getMessage(); }
+    try { db()->prepare("UPDATE enquiries SET mail_status=? WHERE id=?")->execute([mb_substr($st, 0, 400), $id]); } catch (Throwable $ex) {}
     return $id;
 }
 
-function notify_enquiry(array $e): void {
+function notify_enquiry(array $e): string {
     $to = array_values(array_filter(array_map('trim', explode(',', t($e['source'] === 'apply' ? 'email.notify_apply' : 'site.notify_email')))));
-    if (!$to) return;
+    if (!$to) return 'not sent: no address set';
     $label = SOURCES[$e['source']] ?? 'Enquiry';
     $rows = array_filter(array_merge(
         ['Name' => $e['name'] ?? '', 'Email' => $e['email'] ?? '', 'Phone' => $e['phone'] ?? '', 'Subject' => $e['subject'] ?? ''],
@@ -214,7 +219,10 @@ function notify_enquiry(array $e): void {
     $text = '';
     foreach ($rows as $k => $v) $text .= "$k: $v\n";
     $subject = "New $label: " . ($e['name'] ?? '');
-    send_mail($to, $subject, $html, $text, $e['email'] ?? '');
+    $via = (t('email.resend_key') ?: cfg('RESEND_API_KEY')) ? 'Resend' : 'server mail()';
+    $GLOBALS['MAIL_ERROR'] = null;
+    $ok = send_mail($to, $subject, $html, $text, $e['email'] ?? '');
+    return ($ok ? 'sent' : 'FAILED') . " to " . implode(', ', $to) . " via $via" . (!$ok && !empty($GLOBALS['MAIL_ERROR']) ? ' — ' . $GLOBALS['MAIL_ERROR'] : '');
 }
 
 /** Resend if RESEND_API_KEY is set (works on Railway), otherwise PHP mail() (works on cPanel hosting). */

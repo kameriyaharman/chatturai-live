@@ -239,6 +239,7 @@ if ($sub === '/enquiries') {
               <?php foreach ($d as $k => $v): if ((string)$v === '') continue; $isLink = preg_match('~^(https?://)?[^\s@]+\.[a-z]{2,}(/\S*)?$~i', (string)$v); ?>
                 <dt><?= e((string)$k) ?></dt><dd><?= $isLink ? '<a href="' . e(preg_match('~^https?://~', $v) ? $v : "https://$v") . '" target="_blank" rel="noopener noreferrer">' . e($v) . '</a>' : nl2br(e((string)$v)) ?></dd>
               <?php endforeach; ?>
+              <?php if (!empty($r['mail_status'])): ?><dt>Email</dt><dd class="<?= str_starts_with($r['mail_status'], 'sent') ? '' : 'err' ?>"><?= e($r['mail_status']) ?></dd><?php endif; ?>
               <dt>Received</dt><dd><?= e(date('j M Y, g:i a', strtotime($r['created_at']))) ?></dd>
             </dl>
           </div>
