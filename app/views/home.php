@@ -9,7 +9,7 @@
   <div class="wrap hero-in">
     <div class="kicker"><?= te('home.hero_kicker') ?></div>
     <h1 class="dsp hero-h1"><?= tl('home.hero_title') ?></h1>
-    <p class="lede sub"><?= str_replace('<br>', '<br class="br-d">', tl('home.hero_sub')) ?></p>
+    <p class="lede sub"><?= str_replace('<br>', '<br class="br-d"> ', tl('home.hero_sub')) ?></p>
   </div>
 </header>
 
