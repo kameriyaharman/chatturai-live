@@ -1,7 +1,7 @@
 <?php
 /* /apply — hiring landing page, in the dark + lime design. Standalone: logo only, no menu, slim footer. */
 $Q = require APP . '/apply-questions.php';
-$thanks = $page['path'] === '/apply/thank-you';
+$thanks = $page['path'] === '/applied';
 $title = $thanks ? 'Application received — ChatturAi' : t('seo.apply.title'); $desc = t('seo.apply.desc'); $og = abs_url(t('seo.og_image'));
 function ln_title(string $key, string $tag = 'h2'): string {
     $h = '<' . $tag . ' class="title" data-r="lines">';

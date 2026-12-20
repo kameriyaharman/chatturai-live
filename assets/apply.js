@@ -64,7 +64,7 @@
       .then(function (res) {
         if (res.ok) {
           try { sessionStorage.setItem('ct_apply', JSON.stringify({ name: (fd.get('name') || '').trim().split(' ')[0], whatsapp: (fd.get('whatsapp') || '').trim(), fresh: 1 })); } catch (x) {}
-          location.href = '/apply/thank-you';
+          location.href = '/applied';
           return;
         }
         if (res.errors) Object.keys(res.errors).forEach(function (k) { var b = form.querySelector('.fld[data-k="' + k + '"]'); if (b) show(b, 'Please check this one.'); });

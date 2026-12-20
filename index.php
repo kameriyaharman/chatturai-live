@@ -5,7 +5,7 @@ $path = '/' . trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 // old URLs → new ones
-$redirects = ['/site/booked' => '/booked', '/site/thank-you' => '/booked', '/thank-you' => '/booked', '/about' => '/about-us', '/work' => '/portfolio'];
+$redirects = ['/site/booked' => '/booked', '/site/thank-you' => '/booked', '/thank-you' => '/booked', '/about' => '/about-us', '/apply/thank-you' => '/applied', '/work' => '/portfolio'];
 if (isset($redirects[$path])) { header('Location: ' . $redirects[$path], true, 301); exit; }
 
 if ($path === '/admin' || str_starts_with($path, '/admin/')) { require APP . '/admin/admin.php'; exit; }
@@ -25,7 +25,7 @@ $pages = [
     '/privacy-policy'   => ['legal', 'p-legal', 'privacy'],
     '/terms-condition'  => ['legal', 'p-legal', 'terms'],
     '/apply'            => ['apply', 'v2', 'apply'],
-    '/apply/thank-you'  => ['apply', 'v2', 'apply'],
+    '/applied'          => ['apply', 'v2', 'apply'],
     '/book-a-call'      => ['book', 'p-book', null],
     '/book-a-call/time' => ['book-time', 'p-book', null],
     '/booked'           => ['booked', 'p-confirmed', null],
@@ -39,7 +39,7 @@ if (!isset($pages[$path])) {
     $page = ['view' => $view, 'body' => $body, 'seo' => $seo, 'path' => $path];
 }
 
-if (in_array($page['view'], ['contact', 'apply', 'book'], true) && $page['path'] !== '/apply/thank-you') start_session(); // forms need a CSRF token
+if (in_array($page['view'], ['contact', 'apply', 'book'], true) && $page['path'] !== '/applied') start_session(); // forms need a CSRF token
 header('Content-Type: text/html; charset=utf-8');
 if ($page['view'] === 'apply') {
     require APP . '/views/apply.php';
