@@ -6,9 +6,10 @@ RUN docker-php-ext-install pdo_mysql \
  && echo 'ServerName localhost' >> /etc/apache2/apache2.conf \
  && { echo 'upload_max_filesize=10M'; echo 'post_max_size=12M'; echo 'expose_php=Off'; } > /usr/local/etc/php/conf.d/site.ini
 COPY . /var/www/html/
-RUN mkdir -p /var/www/html/uploads && chown -R www-data:www-data /var/www/html/uploads
+RUN mkdir -p /var/www/html/uploads && cp /var/www/html/uploads/.htaccess /opt/uploads.htaccess && chown -R www-data:www-data /var/www/html/uploads
 # Railway gives the port in $PORT
 CMD sed -ri "s/Listen 80$/Listen ${PORT:-80}/" /etc/apache2/ports.conf \
  && sed -ri "s/:80>/:${PORT:-80}>/" /etc/apache2/sites-available/000-default.conf \
+ && cp /opt/uploads.htaccess /var/www/html/uploads/.htaccess \
  && chown -R www-data:www-data /var/www/html/uploads \
  && apache2-foreground
