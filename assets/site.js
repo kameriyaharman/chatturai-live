@@ -109,7 +109,7 @@
       }
 
       fetch(form.action, { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } })
-        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Our server could not accept this message (error ' + r.status + '). Please email contact@chatturai.com instead.' }; }); })
         .then(function (res) {
           if (res.ok) {
             if (kind === 'book') { setTimeout(function () { location.href = res.redirect || '/book-a-call/time'; }, 3000); return; }

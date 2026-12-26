@@ -60,7 +60,7 @@
     var btn = document.getElementById('sendBtn'); btn.disabled = true; btn.textContent = 'Sending…';
     var fd = new FormData(form);
     fetch(form.action, { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, blocked: r.status }; }); })
       .then(function (res) {
         if (res.ok) {
           try { sessionStorage.setItem('ct_apply', JSON.stringify({ name: (fd.get('name') || '').trim().split(' ')[0], whatsapp: (fd.get('whatsapp') || '').trim(), fresh: 1 })); } catch (x) {}
@@ -68,6 +68,7 @@
           return;
         }
         if (res.errors) Object.keys(res.errors).forEach(function (k) { var b = form.querySelector('.fld[data-k="' + k + '"]'); if (b) show(b, 'Please check this one.'); });
+        else if (res.blocked) { err.innerHTML = 'Our server could not accept this application (error ' + res.blocked + '). Please apply through <a href="https://forms.gle/5BU1DbhDMW6pL6V16" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">our Google Form</a> instead. Sorry for the trouble.'; }
         else err.textContent = res.error || 'Could not send your application. Please try again.';
         btn.disabled = false; btn.textContent = 'Send application';
       })
