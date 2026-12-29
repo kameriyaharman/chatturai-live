@@ -17,5 +17,6 @@ return [
                    'hint' => 'A few honest lines are enough. We are trying to understand your actual hand in it.'],
   'experience' => ['entry' => 1805027709, 'label' => 'How long have you been making AI videos?',
                    'opts' => ['Less than 6 months', '6 months to 1 year', '1 to 2 years', 'More than 2 years']],
-  'salary'     => ['entry' => 920290549,  'label' => 'What monthly salary are you expecting?', 'type' => 'text', 'hint' => 'In rupees, per month.'],
+  'salary'     => ['entry' => 920290549,  'label' => 'The monthly salary for this role would be ₹30,000 to ₹40,000, depending on the quality of your work. Does that work for you?',
+                   'opts' => ['Yes, that works for me', 'No, that is below what I can consider']],
 ];

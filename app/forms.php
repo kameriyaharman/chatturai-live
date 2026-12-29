@@ -78,7 +78,7 @@ try {
             'subject' => 'AI Filmmaker application', 'message' => $in('role', 4000),
             'details' => ['City' => $in('city', 100), 'Can work from Delhi' => $in('delhi', 100), 'Portfolio' => $in('portfolio', 500),
                 'Higgsfield' => $in('higgsfield', 100), 'Higgsfield video' => $in('video', 500),
-                'Making AI videos for' => $in('experience', 100), 'Expected salary' => $in('salary', 100)]]);
+                'Making AI videos for' => $in('experience', 100), 'Salary ₹30k–40k' => $in('salary', 100)]]);
 
         // also send the answers to the Google Form, so its response sheet keeps filling up
         if ($gf = t('site.gform_apply')) {
