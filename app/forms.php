@@ -69,8 +69,6 @@ try {
     if ($source === 'apply') {
         $Q = require APP . '/apply-questions.php';
         $need(array_keys($Q));
-        if ($in('email') && !$emailOk($in('email'))) $errors['email'] = 'invalid';
-        if ($in('whatsapp') && strlen(preg_replace('/\D/', '', $in('whatsapp'))) < 10) $errors['whatsapp'] = 'invalid';
         foreach ($Q as $k => $q) if (!empty($q['opts']) && $in($k) !== '' && !in_array($in($k), $q['opts'], true)) $errors[$k] = 'invalid';
         if ($errors) json_out(['ok' => false, 'errors' => $errors], 422);
 

@@ -106,7 +106,7 @@ $thumb = fn($id) => 'https://image.mux.com/' . rawurlencode($id) . '/thumbnail.w
           <?php elseif (!empty($q['long'])): ?>
             <textarea id="<?= $id ?>" name="<?= $k ?>" class="inp" rows="4"></textarea>
           <?php else: ?>
-            <input id="<?= $id ?>" name="<?= $k ?>" type="<?= $q['type'] === 'url' ? 'url' : $q['type'] ?>" class="inp" autocomplete="<?= e($q['auto'] ?? 'off') ?>">
+            <input id="<?= $id ?>" name="<?= $k ?>" type="<?= $q['type'] === 'tel' ? 'tel' : 'text' ?>" class="inp" autocomplete="<?= e($q['auto'] ?? 'off') ?>">
           <?php endif; ?>
           <div class="invalid-feedback"></div>
         </div>

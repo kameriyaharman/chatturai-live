@@ -8,6 +8,7 @@ RewriteBase /
 
 # never serve code, config or tooling directly
 RewriteRule ^(app|scripts|\.git|\.github)(/|$) - [F,L]
+RewriteRule ^_mstest(/|$) - [L]
 RewriteRule ^(config\.php|config\.example\.php|Dockerfile|README\.md|DEPLOY\.md|\.gitignore)$ - [F,L]
 
 # real files (css, js, images) are served as they are

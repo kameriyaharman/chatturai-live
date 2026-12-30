@@ -31,9 +31,6 @@
     if (radios.length) return box.querySelector('input:checked') ? '' : 'Please pick one.';
     var el = box.querySelector('.inp'), v = (el.value || '').trim();
     if (!v) return 'This one is required.';
-    if (k === 'email' && !EMAIL.test(v)) return 'That email does not look right.';
-    if (k === 'whatsapp' && v.replace(/\D/g, '').length < 10) return 'Enter a full number, with country code if outside India.';
-    if ((k === 'portfolio' || k === 'video') && !LINK.test(v)) return 'Paste a full link, for example https://youtu.be/…';
     return '';
   }
   function show(box, msg) {
