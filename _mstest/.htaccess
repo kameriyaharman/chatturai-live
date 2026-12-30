@@ -1,8 +1,0 @@
-# Test only: can this hosting turn ModSecurity off from .htaccess? (delete this folder after the test)
-<IfModule mod_security2.c>
-  SecRuleEngine Off
-</IfModule>
-<IfModule mod_security.c>
-  SecFilterEngine Off
-  SecFilterScanPOST Off
-</IfModule>
