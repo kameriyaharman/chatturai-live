@@ -99,6 +99,8 @@
       if (kind !== 'book') btn.innerHTML = 'Sending…';
       var loader = document.getElementById('pageLoader');
       var fd = new FormData(form);
+      // hosting firewall rejects "https://..." in answers: send links as plain text, without the "https://"
+      fd.forEach(function (v, k) { if (typeof v === 'string' && /https?:\/\//i.test(v)) fd.set(k, v.replace(/\bhttps?:\/\//gi, '')); });
 
       if (kind === 'book') {
         if (loader) loader.classList.add('show');

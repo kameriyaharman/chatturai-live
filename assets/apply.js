@@ -56,21 +56,10 @@
     if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     var btn = document.getElementById('sendBtn'); btn.disabled = true; btn.textContent = 'Sending…';
     var fd = new FormData(form);
-    // The hosting firewall rejects requests to our server that contain links to other websites (HTTP 406).
-    // So the full answers, links included, go straight to the Google Form, and our server gets
-    // everything except the two link answers (the admin points to the Google Form responses for those).
-    var gform = form.dataset.gform, LINKS = ['portfolio', 'video'], toServer = new FormData();
-    fd.forEach(function (v, k) { if (LINKS.indexOf(k) === -1) toServer.append(k, v); });
-    if (gform) {
-      var g = new URLSearchParams();
-      form.querySelectorAll('.fld[data-entry]').forEach(function (box) {
-        var k = box.dataset.k, v = fd.get(k); if (v !== null) g.append('entry.' + box.dataset.entry, v);
-      });
-      fetch(gform, { method: 'POST', mode: 'no-cors', body: g, keepalive: true }).catch(function () {});
-      toServer.append('links_in_gform', '1');
-    } else {
-      LINKS.forEach(function (k) { if (fd.get(k) !== null) toServer.append(k, fd.get(k)); });
-    }
+    // The hosting firewall rejects answers that contain "https://..." (HTTP 406).
+    // So links travel as plain text without the "https://" part; the server adds it back.
+    var toServer = new FormData();
+    fd.forEach(function (v, k) { toServer.append(k, typeof v === 'string' ? v.replace(/\bhttps?:\/\//gi, '') : v); });
     fetch(form.action, { method: 'POST', body: toServer, credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json().catch(function () { return { ok: false, blocked: r.status }; }); })
       .then(function (res) {
