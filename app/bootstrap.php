@@ -166,11 +166,29 @@ function base_url(): string {
 function abs_url(string $u): string { return preg_match('~^https?://~', $u) ? $u : base_url() . '/' . ltrim($u, '/'); }
 function client_ip(): string { return substr(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '')[0]) ?: ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 64); }
 function clip($v, int $n): string { return mb_substr(trim((string)$v), 0, $n); }
+/** work to run after the reply has been sent (emails, Google Form copy) */
+$GLOBALS['AFTER_REPLY'] = [];
+function after_reply(callable $fn): void { $GLOBALS['AFTER_REPLY'][] = $fn; }
+
 function json_out($data, int $code = 200): never {
+    $body = json_encode($data, JSON_UNESCAPED_UNICODE);
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    if (empty($GLOBALS['AFTER_REPLY'])) { echo $body; exit; }
+    // send the reply now, so the visitor isn't kept waiting for the slow work
+    ignore_user_abort(true);
+    @set_time_limit(60);
+    header('Content-Encoding: none');
+    header('Content-Length: ' . strlen($body));
+    header('Connection: close');
+    while (ob_get_level() > 0) ob_end_clean();
+    echo $body;
+    @ob_flush(); @flush();
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    elseif (function_exists('litespeed_finish_request')) litespeed_finish_request();
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+    foreach ($GLOBALS['AFTER_REPLY'] as $fn) { try { $fn(); } catch (Throwable $e) { error_log('after_reply: ' . $e->getMessage()); } }
     exit;
 }
 
@@ -212,8 +230,10 @@ function save_enquiry(array $e): int {
         clip($_SERVER['HTTP_REFERER'] ?? '', 500), client_ip(), clip($_SERVER['HTTP_USER_AGENT'] ?? '', 300),
     ]);
     $id = (int)db()->lastInsertId();
-    try { $st = notify_enquiry($e + ['id' => $id]); } catch (Throwable $ex) { $st = 'failed: ' . $ex->getMessage(); }
-    try { db()->prepare("UPDATE enquiries SET mail_status=? WHERE id=?")->execute([mb_substr($st, 0, 400), $id]); } catch (Throwable $ex) {}
+    after_reply(function () use ($e, $id) {
+        try { $st = notify_enquiry($e + ['id' => $id]); } catch (Throwable $ex) { $st = 'failed: ' . $ex->getMessage(); }
+        try { db()->prepare("UPDATE enquiries SET mail_status=? WHERE id=?")->execute([mb_substr($st, 0, 400), $id]); } catch (Throwable $ex) {}
+    });
     return $id;
 }
 

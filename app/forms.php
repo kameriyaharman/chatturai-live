@@ -87,11 +87,13 @@ try {
         if ($gf = t('site.gform_apply')) {
             $post = [];
             foreach ($Q as $k => $q) $post['entry.' . $q['entry']] = $in($k, 4000);
-            $ch = curl_init($gf);
-            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_POSTFIELDS => http_build_query($post)]);
-            curl_exec($ch);
-            if (curl_getinfo($ch, CURLINFO_HTTP_CODE) >= 400) error_log('google form mirror failed');
-            curl_close($ch);
+            after_reply(function () use ($gf, $post) {
+                $ch = curl_init($gf);
+                curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_POSTFIELDS => http_build_query($post)]);
+                curl_exec($ch);
+                if (curl_getinfo($ch, CURLINFO_HTTP_CODE) >= 400) error_log('google form mirror failed');
+                curl_close($ch);
+            });
         }
         json_out(['ok' => true]);
     }
