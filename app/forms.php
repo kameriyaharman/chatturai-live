@@ -68,18 +68,19 @@ try {
 
     if ($source === 'apply') {
         $Q = require APP . '/apply-questions.php';
-        $need(array_keys($Q));
+        $linksInGform = !empty($_POST['links_in_gform']) && t('site.gform_apply');
+        $need(array_values(array_diff(array_keys($Q), $linksInGform ? ['portfolio', 'video'] : [])));
         foreach ($Q as $k => $q) if (!empty($q['opts']) && $in($k) !== '' && !in_array($in($k), $q['opts'], true)) $errors[$k] = 'invalid';
         if ($errors) json_out(['ok' => false, 'errors' => $errors], 422);
 
         save_enquiry(['source' => 'apply', 'name' => $in('name', 150), 'email' => $in('email', 150), 'phone' => $in('whatsapp', 40),
             'subject' => 'AI Filmmaker application', 'message' => $in('role', 4000),
-            'details' => ['City' => $in('city', 100), 'Can work from Delhi' => $in('delhi', 100), 'Portfolio' => $in('portfolio', 500),
-                'Higgsfield' => $in('higgsfield', 100), 'Higgsfield video' => $in('video', 500),
+            'details' => ['City' => $in('city', 100), 'Can work from Delhi' => $in('delhi', 100), 'Portfolio' => $linksInGform ? 'Sent to the Google Form responses (links can\'t pass the hosting firewall)' : $in('portfolio', 500),
+                'Higgsfield' => $in('higgsfield', 100), 'Higgsfield video' => $linksInGform ? 'Sent to the Google Form responses' : $in('video', 500),
                 'Making AI videos for' => $in('experience', 100), 'Salary ₹30k–40k' => $in('salary', 100)]]);
 
         // also send the answers to the Google Form, so its response sheet keeps filling up
-        if ($gf = t('site.gform_apply')) {
+        if (!$linksInGform && ($gf = t('site.gform_apply'))) {
             $post = [];
             foreach ($Q as $k => $q) $post['entry.' . $q['entry']] = $in($k, 4000);
             $ch = curl_init($gf);

@@ -92,11 +92,11 @@ $thumb = fn($id) => 'https://image.mux.com/' . rawurlencode($id) . '/thumbnail.w
       <p data-r style="--i:1"><?= te('apply.form_intro') ?></p>
     </div>
     <div class="formcard" data-r="scale" style="--i:1">
-      <form id="applyForm" action="/apply" method="post" novalidate>
+      <form id="applyForm" action="/apply" method="post" novalidate data-gform="<?= te('site.gform_apply') ?>">
         <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
         <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
         <?php foreach ($Q as $k => $q): $id = 'ap-' . $k; ?>
-        <div class="fld" data-k="<?= $k ?>">
+        <div class="fld" data-k="<?= $k ?>" data-entry="<?= (int)$q['entry'] ?>">
           <label <?= empty($q['opts']) ? 'for="' . $id . '"' : '' ?> id="<?= $id ?>-l"><?= e($q['label']) ?><span class="req">*</span></label>
           <?php if (!empty($q['hint'])): ?><div class="hint"><?= e($q['hint']) ?></div><?php endif; ?>
           <?php if (!empty($q['opts'])): ?>
